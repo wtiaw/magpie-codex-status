@@ -23,7 +23,9 @@ magpie plugin add ./magpie-codex-status
 - **查到期**。按最早到期、最低剩余额度或原始顺序排列。时间按本地时区显示。7 天内到期显示橙色，已到期显示红色。若 Magpie 标记为自动续订，页面会标出续订时间。
 - **查额度**。页面打开时每分钟读取一次 Magpie 缓存，点「刷新」可立即重读。没有新数据的周期会显示「等待更新」。鼠标悬停在额度条上可查看已知的重置时间。
 - **查状态**。「已启用」表示该账号在 Magpie 中已开启。「需关注」汇总登录相关报错、额度读取失败、额度用完及已到期的记录。登录提示根据缓存错误判断，页面不主动探测登录有效性。
-- **重新登录**。桌面端点击「登录 Codex」，确认打开浏览器，然后选择原来的 ChatGPT 账号完成验证。选择其他账号会将它添加到 Magpie。登录由 Magpie 处理，插件无需保存密码或二次验证码。
+- **添加账号**。桌面端点击「添加账号」，确认打开浏览器，然后选择一个尚未加入 Magpie 的 ChatGPT 账号完成验证。
+- **重新登录**。点击顶部或账号行旁的「重新登录」，确认打开浏览器，然后在 ChatGPT 的账号选择页选择对应的原账号。Magpie 当前没有按邮箱直接选中账号的命令，所以插件不会把邮箱发送给登录流程，账号选择由你在浏览器中完成。
+- 登录由 Magpie 处理，插件无需保存密码或二次验证码。
 
 网页版、旧版 Magpie 或无法打开浏览器时，可在运行 Magpie 的电脑上执行以下命令，完成后回到页面刷新。
 
@@ -47,7 +49,7 @@ Codex Status is an independent Magpie sidebar plugin. Run `magpie plugin add git
 
 Compare masked accounts, plan end dates and remaining quota. Sort by expiry or remaining allowance, or filter for issues and upcoming dates. **Enabled** reflects the Magpie account switch. Sign-in warnings are hints from cached errors. The page checks the local cache every minute while visible. **Refresh** rereads it without asking the vendor. Hover over an allowance for its next known reset. [Narrow dark preview](docs/mobile.png)
 
-On desktop, confirm **Sign in to Codex** to run Magpie’s interactive `magpie accounts add codex` flow. Choose the same ChatGPT account in your browser to renew its sign-in. A different account adds a new entry. In Magpie Web, run the command on the host computer instead.
+On desktop, use **Add account** to run Magpie’s interactive `magpie accounts add codex` flow and choose a new ChatGPT account. Use **Sign in again** from the header or an account row and choose the matching existing account in the browser. Magpie currently has no account-specific manual-login argument, so the plugin leaves that choice to you. In Magpie Web, run the command on the host computer instead.
 
 The host module runs with your user privileges. It listens only on 127.0.0.1, port 37416 by default. Change the port in plugin options if occupied. It reads local Codex account metadata and Magpie’s cached quotas, using the host-supplied local gateway key when present. Account identifiers are matched in memory and only masked display data reaches the page. No credential files, captured command output, tracking or agent tools. Trusted viewers of your Magpie Web instance can see the panel. Local applications can also reach the loopback service.
 

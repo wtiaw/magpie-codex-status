@@ -10,16 +10,17 @@
   const t = (cn, en) => zh ? cn : en;
   const labels = {
     title: t("Codex 订阅", "Codex subscriptions"), refresh:t("刷新", "Refresh"),
-    signin:t("登录 Codex", "Sign in to Codex"), cancel:t("取消", "Cancel"),
+    add:t("添加账号", "Add account"), relogin:t("重新登录", "Sign in again"), cancel:t("取消", "Cancel"),
     continue:t("打开浏览器", "Open browser"),
-    question:t("Magpie 将在本机浏览器打开 ChatGPT 登录页。选用已有账号可更新登录，选用其他账号会添加新订阅账号。", "Magpie will open ChatGPT in this computer’s browser. Choose an existing account to renew its sign-in or a different account to add it."),
+    addQuestion:t("Magpie 将在本机浏览器打开 ChatGPT 登录页。请使用一个尚未添加到 Magpie 的账号。", "Magpie will open ChatGPT in this computer’s browser. Use a ChatGPT account that is not already in Magpie."),
+    reloginQuestion:t("Magpie 将在本机浏览器打开 ChatGPT 登录页。请在账号选择页面选择需要恢复的原账号。", "Magpie will open ChatGPT in this computer’s browser. On the account picker, choose the existing account you want to sign in again."),
     identity:t("账号与状态", "Account & status"), quota:t("剩余额度", "Quota remaining"),
     date:t("订阅到期时间", "Plan end date"),
     cached:t("显示 Magpie 最近读取的额度。时间按本地时区显示。", "Quotas use Magpie’s last reading. Times are local."),
     help:t("如何重新登录？", "How do I sign in again?"),
-    guide:t("在 Magpie 的供应商页面选择 ChatGPT 账号并重新登录，或在运行 Magpie 的电脑上执行下方命令。在浏览器中完成验证后回到这里刷新。", "Use the ChatGPT account in Magpie’s Providers page, or run this command on the computer running Magpie. Finish verification in the browser, then refresh here.")
+    guide:t("添加新账号时选择尚未添加的 ChatGPT 账号。重新登录时选择列表中对应的原账号。也可以在运行 Magpie 的电脑上执行下方命令。完成验证后回到这里刷新。", "Choose a new ChatGPT account when adding one. Choose the matching existing account when signing in again. You can also run this command on the computer running Magpie, then refresh here.")
   };
-  for (const [id, label] of Object.entries(labels)) $(id).textContent = label;
+  for (const [id, label] of Object.entries(labels)) if ($(id)) $(id).textContent = label;
   $("sort").setAttribute("aria-label", t("排序", "Sort accounts"));
   [...$("sort").options].forEach((o, i) => o.textContent = [
     t("最早到期", "Soonest expiry"), t("剩余额度最少", "Lowest quota"), t("原始顺序", "Original order")
@@ -80,7 +81,13 @@
     const [status, tone] = state(r, now);
     const statusLabel = node("div", status, "secondary " + tone);
     statusLabel.append(node("span", " · #" + r.number, "quiet"));
-    who.append(account, statusLabel);
+    const actions = node("div", null, "row-actions");
+    const relogin = node("button", labels.relogin, "row-relogin");
+    relogin.type = "button";
+    relogin.disabled = !available || waiting;
+    relogin.addEventListener("click", () => openConfirm("relogin", r.label));
+    actions.append(relogin);
+    who.append(account, statusLabel, actions);
     if (r.readAt) meters.title = t("上次读取 ", "Last read ") + date(r.readAt);
     if (!r.windows.length) meters.append(node("small", t("暂无额度数据", "No reading")));
     for (const w of r.windows) {
@@ -107,7 +114,7 @@
     return line;
   }
 
-  let rows = [], filter = "all", busy = false, waiting = false, available = false;
+  let rows = [], filter = "all", busy = false, waiting = false, available = false, loginMode = null;
   function render() {
     const now = Date.now();
     const sets = {
@@ -142,8 +149,11 @@
     return result.json();
   }
   function controls() {
-    $("signin").disabled = waiting || !$("confirm").hidden;
-    $("signin").textContent = waiting ? t("等待登录…", "Waiting…") : labels.signin;
+    const dialogOpen = !$("confirm").hidden;
+    $("relogin").disabled = waiting || dialogOpen || !available;
+    $("add-account").disabled = waiting || dialogOpen || !available;
+    $("relogin").textContent = waiting && loginMode === "relogin" ? t("等待登录…", "Waiting…") : labels.relogin;
+    $("add-account").textContent = waiting && loginMode === "add" ? t("等待添加…", "Adding…") : labels.add;
   }
   async function refresh() {
     if (busy) return;
@@ -153,9 +163,10 @@
       const result = await api("status");
       rows = result.rows;
       available = desktop && result.available;
+      loginMode = result.loginMode || loginMode;
       $("updated").textContent = t("读取缓存于 ", "Cache checked ") + date(Date.now());
       message("failure", result.partial ? t("额度缓存暂时无法读取，请稍后刷新。", "Could not read the quota cache. Refresh later.") : "");
-      if (result.login === "waiting" && !waiting) track();
+      if (result.login === "waiting" && !waiting) track(false, loginMode || "relogin");
     } catch {
       message("failure", t("读取失败。请检查 Magpie 网关，重新打开插件后再试。", "Read failed. Check the Magpie gateway and reopen the plugin."));
     } finally {
@@ -165,13 +176,14 @@
       controls();
     }
   }
-  async function track(start = false) {
+  async function track(start = false, mode = "relogin") {
     waiting = true;
+    loginMode = mode;
     controls();
     message("notice", t("请在浏览器中完成登录。未打开浏览器时，请查看下方登录指引。", "Finish sign-in in the browser. If it did not open, see the instructions below."));
     let ok = false;
     try {
-      let s = start ? await api("sign-in", {confirm:true}) : await api("progress");
+      let s = start ? await api("sign-in", {confirm:true, mode}) : await api("progress");
       while (s.login === "waiting") {
         await new Promise(resolve => setTimeout(resolve, 1800));
         s = await api("progress");
@@ -180,23 +192,29 @@
     } catch { /* A host restart invalidates this page. */ }
     waiting = false;
     controls();
-    message("notice", ok ? t("Magpie 已完成登录。", "Sign-in completed.") :
+    message("notice", ok ? (mode === "add" ? t("新账号已添加到 Magpie。", "The new account was added to Magpie.") : t("账号已重新登录。", "The account was signed in again.")) :
       t("登录未完成。请在 Magpie 中重试，或查看下方指引。", "Sign-in did not finish. Retry in Magpie or follow the instructions below."));
+    loginMode = null;
     if (ok) { filter = "all"; await refresh(); }
   }
   $("refresh").onclick = refresh;
-  $("signin").onclick = () => {
+  function openConfirm(mode, label = null) {
     if (!available) {
       $("help").parentElement.open = true;
       $("help").focus();
       return;
     }
+    $("question").textContent = mode === "add" ? labels.addQuestion :
+      (label ? t(`将重新登录 ${label}。邮箱已脱敏，请在浏览器中选择对应的原账号。`, `Signing in again for ${label}. The email is masked here, so choose the matching existing account in the browser.`) : labels.reloginQuestion);
+    $("question").dataset.mode = mode;
     $("confirm").hidden = false;
     controls();
     $("cancel").focus();
-  };
-  $("cancel").onclick = () => { $("confirm").hidden = true; controls(); $("signin").focus(); };
-  $("continue").onclick = () => { $("confirm").hidden = true; track(true); };
+  }
+  $("add-account").onclick = () => openConfirm("add");
+  $("relogin").onclick = () => openConfirm("relogin");
+  $("cancel").onclick = () => { $("confirm").hidden = true; controls(); $("relogin").focus(); };
+  $("continue").onclick = () => { const mode = $("question").dataset.mode || "relogin"; $("confirm").hidden = true; track(true, mode); };
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("confirm").hidden) $("cancel").click(); });
   render();
   message("empty", t("正在读取 Magpie 缓存…", "Reading Magpie’s cache…"));

@@ -78,8 +78,9 @@ test("partial quota outage and unavailable gateway are distinct", async () => {
   await assert.rejects(readSnapshot({},async()=>Response.error()));
 });
 
-test("Magpie alone handles interactive browser sign-in, with no shell or captured output",async () => {
+test("Magpie alone handles add and re-login flows, with no shell or captured output",async () => {
   let calls=0;
+  let mode = null;
   function mock(exe,args,options) {
     calls++;
     assert.equal(exe,resolve("mock-magpie"));
@@ -90,8 +91,9 @@ test("Magpie alone handles interactive browser sign-in, with no shell or capture
     queueMicrotask(()=>child.emit("close",0));
     return child;
   }
-  assert.equal(await browserSignIn("magpie",undefined,mock),false);
-  assert.equal(await browserSignIn(resolve("mock-magpie"),undefined,mock),true);
+  assert.equal(await browserSignIn("magpie",undefined,"add",mock),false);
+  mode = "relogin";
+  assert.equal(await browserSignIn(resolve("mock-magpie"),undefined,mode,mock),true);
   assert.equal(calls,1);
 });
 
@@ -125,13 +127,15 @@ test("only the plugin page can read its snapshot with its per-start token", asyn
 
 test("requires explicit confirmation and suppresses concurrent sign-in launches",async t => {
   let count=0;
-  const {post} = await fixture(t,{executable:"fixture",signIn:async()=>{count++;return true;}});
+  const modes=[];
+  const {post} = await fixture(t,{executable:"fixture",signIn:async(_exe,_signal,mode)=>{count++;modes.push(mode);return true;}});
   assert.equal((await post("/sign-in")).status,400);
   assert.equal(count,0);
-  const submit = ()=>post("/sign-in",{},'{"confirm":true}');
+  const submit = ()=>post("/sign-in",{},'{"confirm":true,"mode":"add"}');
   const results = await Promise.all([submit(),submit()]);
   assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
   assert.equal(count,1);
+  assert.deepEqual(modes,["add"]);
   assert.equal((await (await post("/progress")).json()).login,"done");
 });
 
@@ -141,6 +145,6 @@ test("failed loads and failed sign-ins never return the upstream exception", asy
   const r=await post("/status");
   assert.equal(r.status,502);
   assert.equal(await r.text(),"");
-  await post("/sign-in",{},'{"confirm":true}');
+  await post("/sign-in",{},'{"confirm":true,"mode":"relogin"}');
   assert.deepEqual(await (await post("/progress")).json(),{login:"failed"});
 });
