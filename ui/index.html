@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="page-token" content="{{TOKEN}}">
+<title>Codex Status</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1 id="title"></h1><p id="updated" aria-live="polite"></p></div>
+    <div class="buttons">
+      <button id="refresh"></button>
+      <button id="signin" class="primary" disabled></button>
+    </div>
+  </header>
+  <section id="confirm" hidden>
+    <p id="question"></p>
+    <div class="buttons"><button id="cancel"></button><button id="continue" class="primary"></button></div>
+  </section>
+  <p id="notice" role="status" hidden></p>
+  <p id="failure" role="alert" hidden></p>
+  <nav>
+    <div id="filters"><button data-filter="all"></button><button data-filter="attention"></button><button data-filter="soon"></button></div>
+    <select id="sort"><option value="date"></option><option value="remaining"></option><option value="original"></option></select>
+  </nav>
+  <div id="table" role="table" aria-labelledby="title">
+    <div class="heading line" role="row">
+      <span id="identity" role="columnheader"></span>
+      <span id="quota" role="columnheader"></span>
+      <span id="date" role="columnheader"></span>
+    </div>
+    <div id="rows" role="rowgroup"></div>
+  </div>
+  <p id="empty" hidden></p>
+  <footer>
+    <p id="cached"></p>
+    <details><summary id="help"></summary><p id="guide"></p><code>magpie accounts add codex</code></details>
+  </footer>
+</main>
+<script nonce="{{NONCE}}">{{SCRIPT}}</script>
+</body>
+</html>

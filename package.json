@@ -1,0 +1,32 @@
+{
+  "name": "magpie-codex-status",
+  "version": "1.0.0",
+  "description": "See Codex subscription dates and remaining quota in Magpie, and start Magpie's interactive ChatGPT sign-in.",
+  "type": "module",
+  "main": "./index.mjs",
+  "files": ["index.mjs", "lib", "page", "ui", "LICENSE", "README.md"],
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "keywords": ["magpie", "magpie-plugin", "magpie-page", "codex", "subscription", "quota"],
+  "author": "wtiaw",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/wtiaw/magpie-codex-status.git" },
+  "homepage": "https://github.com/wtiaw/magpie-codex-status#readme",
+  "bugs": { "url": "https://github.com/wtiaw/magpie-codex-status/issues" },
+  "magpie": {
+    "name": "Codex Status",
+    "icon": "https://raw.githubusercontent.com/wtiaw/magpie-codex-status/main/page/icon.svg",
+    "summary": {
+      "en": "Masked Codex accounts, subscription dates and cached quota. A loopback service reads Magpie's local gateway. Confirm to open Magpie's built-in browser sign-in on desktop.",
+      "zh": "查看脱敏的 Codex 账号、订阅到期时间和剩余额度。本机服务读取 Magpie 网关缓存，桌面端确认后可打开 Magpie 自带的浏览器登录流程。"
+    },
+    "page": {
+      "title": "Codex Status",
+      "titles": { "zh": "Codex 订阅", "zh-TW": "Codex 訂閱" },
+      "file": "page/index.html",
+      "icon": "page/icon.svg",
+      "service": { "port": 37416, "option": "port" }
+    },
+    "permissions": [],
+    "options": { "port": 37416 }
+  }
+}
