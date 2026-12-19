@@ -55,6 +55,10 @@ option { background:var(--paper); color:var(--ink) }
 .meter .track { height:6px; flex:1; background:var(--track); border-radius:5px; overflow:hidden }
 .meter i { display:block; height:100%; background:currentColor; border-radius:5px }
 .meter small { margin-left:auto }
+.reset-card { margin-top:8px; padding:7px 9px; border:1px solid var(--border); border-radius:8px; background:var(--bg) }
+.reset-title { display:block; margin-bottom:4px; color:var(--muted); font-size:11px }
+.reset-items { display:flex; flex-wrap:wrap; gap:5px }
+.reset-item { padding:3px 6px; border-radius:5px; background:var(--track); color:var(--ink); font-size:11px }
 time { display:block; font-size:13px; font-weight:500 }
 .ends small { display:block; margin-top:4px }
 #confirm,#notice,#failure { margin-top:16px; background:var(--paper); border:1px solid var(--border); padding:14px;

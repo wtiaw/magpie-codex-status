@@ -32,6 +32,10 @@
     const d = new Date(timestamp);
     return [d.getFullYear(), pad(d.getMonth()+1), pad(d.getDate())].join("-") + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
   }
+  function resetDate(timestamp, now) {
+    const d = new Date(timestamp), n = new Date(now);
+    return d.toDateString() === n.toDateString() ? pad(d.getHours()) + ":" + pad(d.getMinutes()) : date(timestamp);
+  }
   function node(tag, text, cls) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -109,6 +113,24 @@
       }
       meters.append(bar);
     }
+    const resetCard = node("div", null, "reset-card");
+    resetCard.append(node("span", t("重置时间", "Reset times"), "reset-title"));
+    const resetItems = node("div", null, "reset-items");
+    const resetWindows = r.windows.filter(w => w.reset || w.stale);
+    if (!resetWindows.length) {
+      resetItems.append(node("small", t("未知", "Unknown"), "quiet"));
+    } else {
+      for (const w of resetWindows) {
+        const item = node("span", null, "reset-item");
+        const period = w.period || t("额度", "Quota");
+        const label = zh ? period.replace(/h$/, " 小时").replace(/d$/, " 天").replace(/m$/, " 分").replace(/w$/, " 周") : period;
+        const value = w.reset && w.reset > now ? resetDate(w.reset, now) : t("等待更新", "Awaiting update");
+        item.textContent = label + " · " + value;
+        resetItems.append(item);
+      }
+    }
+    resetCard.append(resetItems);
+    meters.append(resetCard);
     const [hint, color] = planEnd(r, now);
     ends.append(node("time", r.until ? date(r.until) : "—"), node("small", hint, color));
     return line;

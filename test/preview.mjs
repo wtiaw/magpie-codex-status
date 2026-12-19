@@ -63,6 +63,8 @@ try {
   const find = selector => app.locator(selector);
   await find("#rows .line").first().waitFor({ timeout:5000 });
   assert.equal(await find("#rows .line").count(), 5);
+  assert.equal(await find(".reset-card").count(), 5);
+  assert.match(await find(".reset-card").first().innerText(), /重置/);
   assert.ok(!(await find("#rows").innerText()).includes("example.org"));
   assert.equal(await find("#add-account").isDisabled(), false);
   assert.equal(await find("#relogin").isDisabled(), false);

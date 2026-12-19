@@ -22,6 +22,7 @@ magpie plugin add ./magpie-codex-status
 
 - **查到期**。按最早到期、最低剩余额度或原始顺序排列。时间按本地时区显示。7 天内到期显示橙色，已到期显示红色。若 Magpie 标记为自动续订，页面会标出续订时间。
 - **查额度**。页面打开时每分钟读取一次 Magpie 缓存，点「刷新」可立即重读。没有新数据的周期会显示「等待更新」。鼠标悬停在额度条上可查看已知的重置时间。
+- **看重置时间**。每个账号卡片新增「重置时间」卡，分别显示 5 小时和 7 天额度的下一次重置时间。当天显示时分，跨天显示完整日期，缓存刚过期时显示「等待更新」。
 - **查状态**。「已启用」表示该账号在 Magpie 中已开启。「需关注」汇总登录相关报错、额度读取失败、额度用完及已到期的记录。登录提示根据缓存错误判断，页面不主动探测登录有效性。
 - **添加账号**。桌面端点击「添加账号」，确认打开浏览器，然后选择一个尚未加入 Magpie 的 ChatGPT 账号完成验证。
 - **重新登录**。点击顶部或账号行旁的「重新登录」，确认打开浏览器，然后在 ChatGPT 的账号选择页选择对应的原账号。Magpie 当前没有按邮箱直接选中账号的命令，所以插件不会把邮箱发送给登录流程，账号选择由你在浏览器中完成。
@@ -47,7 +48,7 @@ magpie accounts add codex
 
 Codex Status is an independent Magpie sidebar plugin. Run `magpie plugin add github:wtiaw/magpie-codex-status` and open **Plugins → Codex Status**. It runs in Magpie’s Bun host with no external runtime dependencies.
 
-Compare masked accounts, plan end dates and remaining quota. Sort by expiry or remaining allowance, or filter for issues and upcoming dates. **Enabled** reflects the Magpie account switch. Sign-in warnings are hints from cached errors. The page checks the local cache every minute while visible. **Refresh** rereads it without asking the vendor. Hover over an allowance for its next known reset. [Narrow dark preview](docs/mobile.png)
+Compare masked accounts, plan end dates and remaining quota. Each account now includes a visible reset-time card for its 5-hour and 7-day windows. Sort by expiry or remaining allowance, or filter for issues and upcoming dates. **Enabled** reflects the Magpie account switch. Sign-in warnings are hints from cached errors. The page checks the local cache every minute while visible. **Refresh** rereads it without asking the vendor. [Narrow dark preview](docs/mobile.png)
 
 On desktop, use **Add account** to run Magpie’s interactive `magpie accounts add codex` flow and choose a new ChatGPT account. Use **Sign in again** from the header or an account row and choose the matching existing account in the browser. Magpie currently has no account-specific manual-login argument, so the plugin leaves that choice to you. In Magpie Web, run the command on the host computer instead.
 
